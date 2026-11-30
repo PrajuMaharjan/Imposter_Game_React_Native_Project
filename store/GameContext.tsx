@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext,useContext,useEffect,useState, ReactNode } from "react";
 import {WordEntry} from "../constants/GamePlayFunctions_WordGame";
+import {QuestionEntry} from "../constants/GamePlayFunctions_QuestionGame";
 
 export type GameMode="Word" | "Question";
 
@@ -18,6 +19,7 @@ export type GameState={
     sound:boolean;
     haptics:boolean;
     shakeForNext:boolean;
+    answerOnPhone:boolean;
 };
 
 type GameContextType={
@@ -25,6 +27,8 @@ type GameContextType={
     setGameState:React.Dispatch<React.SetStateAction<GameState>>;
     wordQueue:WordEntry[];
     setWordQueue:(words:WordEntry[])=>void;
+    questionQueue:QuestionEntry[];
+    setQuestionQueue:(words:QuestionEntry[])=>void;
     isOffline:boolean;
     setIsOffline:(value:boolean)=>void;
 };
@@ -47,6 +51,7 @@ const DEFAULT_STATE:GameState={
     sound: true,
     haptics: true,
     shakeForNext: false,
+    answerOnPhone:true,
 };
 
 const GameContext=createContext<GameContextType>({
@@ -54,6 +59,8 @@ const GameContext=createContext<GameContextType>({
     setGameState:()=>{},
     wordQueue:[],
     setWordQueue:()=>{},
+    questionQueue:[],
+    setQuestionQueue:()=>{},
     isOffline:false,
     setIsOffline:()=>{},
 });
@@ -61,6 +68,7 @@ const GameContext=createContext<GameContextType>({
 export function GameProvider({children}:GameProviderProps){
     const [gameState,setGameState]=useState<GameState>(DEFAULT_STATE);
     const [wordQueue,setWordQueue ]=useState<WordEntry[]>([]);
+    const [questionQueue,setQuestionQueue ]=useState<QuestionEntry[]>([]);
     const [isOffline,setIsOffline]=useState<boolean>(false);
 
     // Load settings on app start
@@ -93,6 +101,7 @@ export function GameProvider({children}:GameProviderProps){
                 sound:gameState.sound,
                 haptics:gameState.haptics,
                 shakeForNext:gameState.shakeForNext,
+                answerOnPhone:gameState.answerOnPhone,
                 players:gameState.players,
                 imposters:gameState.imposters,
                 gameMode:gameState.gameMode,
@@ -113,6 +122,7 @@ export function GameProvider({children}:GameProviderProps){
         gameState.sound,
         gameState.haptics,
         gameState.shakeForNext,
+        gameState.answerOnPhone,
         gameState.players,
         gameState.imposters,
         gameState.gameMode,
@@ -123,7 +133,7 @@ export function GameProvider({children}:GameProviderProps){
         gameState.genre]);
 
     return(
-    <GameContext.Provider value={{gameState,setGameState,wordQueue,setWordQueue,isOffline,setIsOffline}}>
+    <GameContext.Provider value={{gameState,setGameState,wordQueue,setWordQueue,questionQueue,setQuestionQueue,isOffline,setIsOffline}}>
         {children}
     </GameContext.Provider>
     );
