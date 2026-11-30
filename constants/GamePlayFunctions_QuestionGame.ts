@@ -103,9 +103,8 @@ export async function fetchGenreCounts():Promise<QuestionCountsFetchResult>{
 export function popQuestionsFromQueue(queue:QuestionEntry[],noImposterMode:boolean=false) : {questions:QuestionEntry[]; remaining:QuestionEntry[]}{
     if(queue.length===0) return {questions:[],remaining:[]};
 
-    const popCount=noImposterMode ? 1 : 2;
-    const questions=queue.slice(0,popCount);
-    const remaining = queue.slice(popCount);
+    const questions=queue.slice(0,2);
+    const remaining = queue.slice(2);
     
     return {questions,remaining};
 }
