@@ -1,15 +1,13 @@
-import {View,Text,StyleSheet,ImageBackground,TouchableOpacity,ScrollView,ActivityIndicator} from 'react-native';
+import {View,Text,StyleSheet,ImageBackground,TouchableOpacity,ScrollView} from 'react-native';
 import {useCallback, useEffect, useState,useRef} from 'react';
 import {NativeStackNavigationProp} from "@react-navigation/native-stack";
 import {useGame,GameMode} from '@store/GameContext';
 import { useFocusEffect } from '@react-navigation/native';
-import {useWordFetch} from "../../../hooks/useWordFetch";
 import CounterBox from "@components/CounterBox";
 import GameModeBox from "@components/GameModeBox";
 import BackButton from "@components/BackButton";
 import ScreenTitle from "@components/ScreenTitle";
 import NextButton from "@components/NextButton";
-import ConfirmModal from "@components/ConfirmModal";
 
 type RootStackParamList={
   Home:undefined;
@@ -27,8 +25,6 @@ export default function GameSettings({navigation}:GameSettingsScreenProps){
     const [players,setPlayers]=useState(gameState.players);
     const [imposters,setImposters]=useState(gameState.imposters);
     const [gameMode,setGameMode]=useState<GameMode>(gameState.gameMode);
-
-    const {loading,connectionModalVisible,setConnectionModalVisible,attemptFetch,handleRetry,handleUseOffline}=useWordFetch();
 
     const gameStateRef=useRef(gameState);
     const playersRef=useRef(players);
@@ -65,19 +61,14 @@ export default function GameSettings({navigation}:GameSettingsScreenProps){
       }      
     },[players]);
 
-    const handleStart=async():Promise<void>=>{
+    const handleStart=():void=>{
       const updatedState={players,imposters,gameMode};
       setGameState(prev=>({
         ...prev,
-        updatedState
+        ...updatedState
       }));
 
-      const succeeded=await attemptFetch();
-      if(!succeeded){
-        setConnectionModalVisible(true);
-      }else{
-        navigation.navigate("Select Genre",{players,imposters});
-      }
+      navigation.navigate("Select Genre",{players,imposters});
     };
 
     const handleSettingsChange=():void=>{
@@ -90,12 +81,6 @@ export default function GameSettings({navigation}:GameSettingsScreenProps){
     
         {/* Back button*/}
         <BackButton onPress={()=>navigation.navigate("Home")} />
-
-        {loading &&(
-          <View style={styles.loadingOverlay}>
-            <ActivityIndicator size="large" color="white" />
-          </View>
-        )}
 
         <ScrollView contentContainerStyle={styles.container}>
           <ScreenTitle label="Game Settings" style={styles.heading} />
@@ -148,14 +133,6 @@ export default function GameSettings({navigation}:GameSettingsScreenProps){
           <NextButton label="NEXT" style={styles.startButton} onPress={handleStart} />
         </ScrollView>
 
-        <ConfirmModal visible={connectionModalVisible}
-                      title="Connection to server failed"
-                      body="Continue in offline mode or retry connection"
-                      buttons={[
-                        {label:"Retry Connection",onPress:()=>handleRetry(()=>navigation.navigate("Select Genre",{players,imposters})),style:'default'},
-                        {label:"Play Offline",onPress:()=>handleUseOffline(()=>navigation.navigate("Select Genre",{players,imposters})),style:'cancel'},
-                      ]}
-          />
       </ImageBackground>
     );
 }

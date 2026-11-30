@@ -3,7 +3,7 @@ import { useMemo,useCallback } from 'react';
 import {useFocusEffect} from '@react-navigation/native';
 import {NativeStackNavigationProp} from "@react-navigation/native-stack";
 import { useGame } from '@store/GameContext';
-import {useWordFetch} from "../../../hooks/useWordFetch";
+import {useGameFetch} from "../../../hooks/useGameFetch";
 import QuitButton from "@components/QuitButton";
 import ScreenTitle from "@components/ScreenTitle";
 import NextButton from "@components/NextButton";
@@ -26,7 +26,7 @@ export default function DiscussionScreen({navigation}:DiscussionScreenProps){
     const {gameState}=useGame();
     const {playerNames}=gameState;
     
-    const {loading,connectionModalVisible,setConnectionModalVisible,attemptFetch,handleRetry,handleUseOffline}=useWordFetch();
+    const {loading,connectionModalVisible,setConnectionModalVisible,attemptFetch,handleRetry,handleUseOffline}=useGameFetch(gameState.gameMode);
 
     // Disable go back from hardwarebackbuttonpress
     useFocusEffect(

@@ -4,7 +4,7 @@ import {NativeStackNavigationProp} from "@react-navigation/native-stack";
 import {RouteProp} from "@react-navigation/native";
 import {useGame} from "../../../store/GameContext";
 import { useFocusEffect } from '@react-navigation/native';
-import {useWordFetch} from "../../../hooks/useWordFetch";
+import {useGameFetch} from "../../../hooks/useGameFetch";
 import ScreenTitle from "@components/ScreenTitle";
 import NextButton from "@components/NextButton"; 
 import ConfirmModal from "@components/ConfirmModal";
@@ -45,7 +45,7 @@ export default function ImposterRevealScreen({navigation,route}:ImposterRevealSc
     const [revealed,setRevealed]=useState<boolean>(false);
     const [quitModalVisible,setQuitModalVisible]=useState<boolean>(false);
 
-    const {loading,connectionModalVisible,setConnectionModalVisible,attemptFetch,handleRetry,handleUseOffline}=useWordFetch();
+    const {loading,connectionModalVisible,setConnectionModalVisible,attemptFetch,handleRetry,handleUseOffline}=useGameFetch(gameState.gameMode);
 
     // Disable backwards navigation
     useFocusEffect(

@@ -9,6 +9,7 @@ import ScreenTitle from "@components/ScreenTitle";
 import NextButton from "@components/NextButton";
 import ConfirmModal from "@components/ConfirmModal";
 import RefreshButton from "@components/RefreshButton";
+import {useGameFetch} from "../../../hooks/useGameFetch";
 import {WORD_GENRES,QUESTION_GENRES,Genre} from "@constants/Genres"; 
 import {getWordCountByGenre,fetchGenreCounts,GenreCounts} from "@constants/GamePlayFunctions_WordGame";
 
@@ -24,6 +25,8 @@ type GenreSelectScreenProps={
 
 export default function GenreSelect({navigation,route}:GenreSelectScreenProps){
     const {gameState,setGameState}=useGame();
+
+    const {loading,connectionModalVisible:fetchModalVisible,setConnectionModalVisible:setFetchModalVisible,fetchFresh,handleRetry,handleUseOffline}=useGameFetch(gameState.gameMode);
 
     const genres:Genre[]=gameState.gameMode==="Word" ? WORD_GENRES : QUESTION_GENRES;
 
@@ -63,7 +66,13 @@ export default function GenreSelect({navigation,route}:GenreSelectScreenProps){
         setSelected(prev=>prev.includes(id)?prev.filter(g=>g!==id):[...prev,id]);
     };
 
-    const handleNext=():void=>{
+    const goToNamesScreen=():void=>{
+      navigation.navigate("Names",{ players:route.params?.players,
+                                    imposters:route.params?.imposters
+      });
+    };
+
+    const handleNext=async():Promise<void>=>{
         if(selected.length===0){
             Alert.alert('No genre selected.','Please select at least one genre to continue');
             return;
@@ -71,9 +80,12 @@ export default function GenreSelect({navigation,route}:GenreSelectScreenProps){
     
         selectedRef.current=selected;
         setGameState(prev=>({...prev,genre:selected}));
-        navigation.navigate('Names',{ players:route.params?.players,
-                                      imposters:route.params?.imposters      
-        });
+        const succeeded=await fetchFresh(selected);
+        if(!succeeded){
+          setFetchModalVisible(true);
+          return;
+        }
+        goToNamesScreen();
     };
 
     const handleRefreshComplete=async():Promise<void>=>{
@@ -106,7 +118,7 @@ export default function GenreSelect({navigation,route}:GenreSelectScreenProps){
 
         <RefreshButton onSpinComplete={handleRefreshComplete} />
 
-        {fetchingCounts && (
+        {(fetchingCounts || loading) && (
           <View style={styles.loadingOverlay}>
             <ActivityIndicator size="large" color="white" />
           </View>
@@ -151,6 +163,18 @@ export default function GenreSelect({navigation,route}:GenreSelectScreenProps){
                         {label:"OK",onPress:()=>setConnectionModalVisible(false),style:"cancel"}
                       ]}
         />
+        
+        {/* Modal for fetch failure */}
+        <ConfirmModal visible={fetchModalVisible}
+                      title="Connection to server failed"
+                      body="Continue in offline mode or retry connection"
+                      onDismiss={()=>setConnectionModalVisible(false)}
+                      buttons={[
+                        {label:'Retry Connection',onPress:()=>handleRetry(goToNamesScreen),style:'default'},
+                        {label:"Play Offline",onPress:()=>handleUseOffline(goToNamesScreen),style:"cancel"},
+                      ]}
+        />
+
       </ImageBackground>
     );
 }
