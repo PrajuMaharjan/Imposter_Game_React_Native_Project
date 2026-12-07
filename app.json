@@ -3,7 +3,7 @@
     "name": "Imposter Game",
     "slug": "ImposterGame",
     "scheme":"imposter",
-    "version": "1.4",
+    "version": "1.5",
     "assetBundlePatterns": [
       "assets/*",
       "assets/Datasets/*",
