@@ -35,7 +35,6 @@ export const CATEGORY_LABELS:Record<string,string>={
     movies:'Movies',
     sports:'Sports',
     professions:'Professions',
-    abstract:'Abstract',
 };
 
 const LOCAL_COUNTS:GenreCounts=Object.fromEntries(

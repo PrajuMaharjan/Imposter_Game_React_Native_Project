@@ -128,15 +128,5 @@
   {"id":127,"word":"Pilot","category":"professions","hints":"fly|cockpit|wing"},
   {"id":128,"word":"Teacher","category":"professions","hints":"chalk|class|learn"},
   {"id":129,"word":"Surgeon","category":"professions","hints":"cut|glove|precise"},
-  {"id":130,"word":"Nurse","category":"professions","hints":"care|needle|scrubs"},
-  {"id":131,"word":"Freedom","category":"abstract","hints":"open|choice|fly"},
-  {"id":132,"word":"Time","category":"abstract","hints":"pass|tick|forward"},
-  {"id":133,"word":"Love","category":"abstract","hints":"warm|blind|give"},
-  {"id":134,"word":"Fear","category":"abstract","hints":"freeze|dark|cold"},
-  {"id":135,"word":"Justice","category":"abstract","hints":"balance|equal|blind"},
-  {"id":136,"word":"Peace","category":"abstract","hints":"calm|dove|still"},
-  {"id":137,"word":"Power","category":"abstract","hints":"force|control|above"},
-  {"id":138,"word":"Hope","category":"abstract","hints":"forward|light|hold"},
-  {"id":139,"word":"Truth","category":"abstract","hints":"clear|hard|bare"},
-  {"id":140,"word":"Chaos","category":"abstract","hints":"random|loud|spin"}
+  {"id":130,"word":"Nurse","category":"professions","hints":"care|needle|scrubs"}
 ]

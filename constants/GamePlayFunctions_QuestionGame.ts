@@ -21,7 +21,16 @@ export type QuestionCountsFetchResult={
 };
 
 export const CATEGORY_LABELS:Record<string,string>={
-    general: 'General',
+    daily_life:'Daily Life and Social',
+    relationships:'Love & Relationships',
+    dreams_goals:'Dreams and Goals',
+    food_drinks:'Food and Drinks',
+    funny:'Funny',
+    technology:'Technology',
+    hobbies:'Hobbies',
+    holidays:'Holidays',
+    money_shopping:'Money and Shopping',
+    work_career:'Work and Career',
 };
 
 const LOCAL_COUNTS:QuestionGenreCounts=Object.fromEntries(
