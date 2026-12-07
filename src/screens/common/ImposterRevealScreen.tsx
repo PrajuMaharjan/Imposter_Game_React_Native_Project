@@ -12,6 +12,7 @@ import ImposterRevealCard from "@components/ImposterRevealCard";
 
 type RootParamList={
     Roles:undefined;
+    Questions:undefined;
     Imposter:{votes?:Record<string,number>;mostVoted?:string;imposterNames?:string[]};
     Home:undefined;
 };
@@ -47,20 +48,20 @@ export default function ImposterRevealScreen({navigation,route}:ImposterRevealSc
 
     const {loading,connectionModalVisible,setConnectionModalVisible,attemptFetch,handleRetry,handleUseOffline}=useGameFetch(gameState.gameMode);
 
-    // Disable backwards navigation
-    useFocusEffect(
-        useCallback(()=>{
-            const backhandler=BackHandler.addEventListener("hardwareBackPress",()=>true);
-            return ()=>backhandler.remove();
-        },[])
-    );
+    // Navigate to the specific screen
+    const playAgainRoute=gameState.gameMode==="Word" ? "Roles" : "Questions";
+
+    // Reset the stack so you can't go to the completed screens
+    const startNewRound=():void=>{
+        navigation.reset({index:0,routes:[{name:playAgainRoute}]});
+    };
 
     const handlePlayAgain=async():Promise<void>=>{
         const succeeded=await attemptFetch();
         if(!succeeded){
             setConnectionModalVisible(true);
         }else{
-            navigation.reset({index:0,routes:[{name:'Roles'}] });
+            startNewRound();
         }
     };
 
@@ -124,23 +125,23 @@ export default function ImposterRevealScreen({navigation,route}:ImposterRevealSc
             </View>
 
             {/* Quit Confirm Modal */}
-            <ConfirmModal visible={quitModalVisible}
-                          title="Are you sure you want to quit?"
-                          onDismiss={()=>setQuitModalVisible(false)}
-                          buttons={[
-                            {label:"Yes",onPress:handleQuitConfirm,style:"destructive"},
-                            {label:"No",onPress:()=>setQuitModalVisible(false),style:"cancel"}
-                          ]}
+            <ConfirmModal   visible={quitModalVisible}
+                            title="Are you sure you want to quit?"
+                            onDismiss={()=>setQuitModalVisible(false)}
+                            buttons={[
+                                {label:"Yes",onPress:handleQuitConfirm,style:"destructive"},
+                                {label:"No",onPress:()=>setQuitModalVisible(false),style:"cancel"}
+                            ]}
             />
 
             {/* Connection failure modal */}
-            <ConfirmModal visible={connectionModalVisible}
-                          title="Connection to server failed"
-                          body="Continue in offline mode or retry connection"
-                          buttons={[
-                            {label:"Retry Connection",onPress:()=>handleRetry(()=>navigation.reset({index:0,routes:[{name:'Roles'}] })),style:'default'},
-                            {label:"Play Offline",onPress:()=>handleUseOffline(()=>navigation.reset({index:0,routes:[{name:'Roles'}] })),style:'cancel'},
-                        ]}
+                <ConfirmModal visible={connectionModalVisible}
+                            title="Connection to server failed"
+                            body="Continue in offline mode or retry connection"
+                            buttons={[
+                                {label:"Retry Connection",onPress:()=>handleRetry(startNewRound),style:'default'},
+                                {label:"Play Offline",onPress:()=>handleUseOffline(startNewRound),style:'cancel'},
+                            ]}
             />
         </ImageBackground>
     );

@@ -12,6 +12,7 @@ import ConfirmModal from "@components/ConfirmModal";
 
 type RootParamList={
     Roles:undefined;
+    Questions:undefined;
     Discussion:undefined;
     Vote:undefined;
     Imposter:undefined;
@@ -27,6 +28,14 @@ export default function DiscussionScreen({navigation}:DiscussionScreenProps){
     const {playerNames}=gameState;
     
     const {loading,connectionModalVisible,setConnectionModalVisible,attemptFetch,handleRetry,handleUseOffline}=useGameFetch(gameState.gameMode);
+
+    // Navigate to the specific screen
+    const playAgainRoute=gameState.gameMode==="Word" ? "Roles" : "Questions";
+
+    // Reset the stack so you can't go to the completed screens
+    const startNewRound=():void=>{
+        navigation.reset({index:0,routes:[{name:playAgainRoute}]});
+    };
 
     // Disable go back from hardwarebackbuttonpress
     useFocusEffect(
@@ -46,7 +55,7 @@ export default function DiscussionScreen({navigation}:DiscussionScreenProps){
         if(!succeeded){
             setConnectionModalVisible(true);
         }else{
-            navigation.reset({index:0,routes:[{name:'Roles'}]});
+            startNewRound();
         }
     };
 
@@ -84,13 +93,13 @@ export default function DiscussionScreen({navigation}:DiscussionScreenProps){
                 </View>
             </ScrollView>
 
-            <ConfirmModal visible={connectionModalVisible}
-                          title="Connection to server failed"
-                          body="Continue in offline mode or retry connection"
-                          buttons={[
-                            {label:"Retry Connection",onPress:()=>handleRetry(()=>navigation.reset({index:0,routes:[{name:'Roles'}] })),style:'default'},
-                            {label:"Play Offline",onPress:()=>handleUseOffline(()=>navigation.reset({index:0,routes:[{name:'Roles'}] })),style:'cancel'},
-                        ]}
+            <ConfirmModal   visible={connectionModalVisible}
+                            title="Connection to server failed"
+                            body="Continue in offline mode or retry connection"
+                            buttons={[
+                                {label:"Retry Connection",onPress:()=>handleRetry(startNewRound),style:"default" },
+                                {label:"Play Offline",onPress:()=>handleUseOffline(startNewRound),style:'cancel'},
+                            ]}
             />
         </ImageBackground>
     );
