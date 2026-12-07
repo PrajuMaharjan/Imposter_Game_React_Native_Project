@@ -3,7 +3,7 @@ import { useMemo,useCallback } from 'react';
 import {useFocusEffect} from '@react-navigation/native';
 import {NativeStackNavigationProp} from "@react-navigation/native-stack";
 import { useGame } from '@store/GameContext';
-import {useWordFetch} from "../../../hooks/useWordFetch";
+import {useGameFetch} from "../../../hooks/useGameFetch";
 import QuitButton from "@components/QuitButton";
 import ScreenTitle from "@components/ScreenTitle";
 import NextButton from "@components/NextButton";
@@ -12,6 +12,7 @@ import ConfirmModal from "@components/ConfirmModal";
 
 type RootParamList={
     Roles:undefined;
+    Questions:undefined;
     Discussion:undefined;
     Vote:undefined;
     Imposter:undefined;
@@ -26,7 +27,15 @@ export default function DiscussionScreen({navigation}:DiscussionScreenProps){
     const {gameState}=useGame();
     const {playerNames}=gameState;
     
-    const {loading,connectionModalVisible,setConnectionModalVisible,attemptFetch,handleRetry,handleUseOffline}=useWordFetch();
+    const {loading,connectionModalVisible,setConnectionModalVisible,attemptFetch,handleRetry,handleUseOffline}=useGameFetch(gameState.gameMode);
+
+    // Navigate to the specific screen
+    const playAgainRoute=gameState.gameMode==="Word" ? "Roles" : "Questions";
+
+    // Reset the stack so you can't go to the completed screens
+    const startNewRound=():void=>{
+        navigation.reset({index:0,routes:[{name:playAgainRoute}]});
+    };
 
     // Disable go back from hardwarebackbuttonpress
     useFocusEffect(
@@ -46,7 +55,7 @@ export default function DiscussionScreen({navigation}:DiscussionScreenProps){
         if(!succeeded){
             setConnectionModalVisible(true);
         }else{
-            navigation.reset({index:0,routes:[{name:'Roles'}]});
+            startNewRound();
         }
     };
 
@@ -84,13 +93,13 @@ export default function DiscussionScreen({navigation}:DiscussionScreenProps){
                 </View>
             </ScrollView>
 
-            <ConfirmModal visible={connectionModalVisible}
-                          title="Connection to server failed"
-                          body="Continue in offline mode or retry connection"
-                          buttons={[
-                            {label:"Retry Connection",onPress:()=>handleRetry(()=>navigation.reset({index:0,routes:[{name:'Roles'}] })),style:'default'},
-                            {label:"Play Offline",onPress:()=>handleUseOffline(()=>navigation.reset({index:0,routes:[{name:'Roles'}] })),style:'cancel'},
-                        ]}
+            <ConfirmModal   visible={connectionModalVisible}
+                            title="Connection to server failed"
+                            body="Continue in offline mode or retry connection"
+                            buttons={[
+                                {label:"Retry Connection",onPress:()=>handleRetry(startNewRound),style:"default" },
+                                {label:"Play Offline",onPress:()=>handleUseOffline(startNewRound),style:'cancel'},
+                            ]}
             />
         </ImageBackground>
     );

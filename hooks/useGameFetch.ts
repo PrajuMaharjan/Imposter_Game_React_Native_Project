@@ -1,39 +1,51 @@
 import {useState} from "react";
-import {useGame} from "@store/GameContext";
+import {GameMode, useGame} from "@store/GameContext";
 import {fetchWordBatch} from "@constants/GamePlayFunctions_WordGame";
+import {fetchQuestionBatch} from "@constants/GamePlayFunctions_QuestionGame";
 
-type UseWordFetchResult={
+type UseGameFetchResult={
     loading:boolean;
     connectionModalVisible:boolean;
     setConnectionModalVisible:(value:boolean)=>void;
     attemptFetch:()=>Promise<boolean>;
+    fetchFresh:(genres?:string[])=>Promise<boolean>;
     handleRetry:(onSuccess:()=>void)=>Promise<void>;
     handleUseOffline:(onContinue:()=>void)=>void;
 };
 
-export function useWordFetch():UseWordFetchResult{
-    const {gameState,wordQueue,setWordQueue,setIsOffline}=useGame();
+export function useGameFetch(mode:GameMode):UseGameFetchResult{
+    const {gameState,wordQueue,setWordQueue,questionQueue,setQuestionQueue,setIsOffline}=useGame();
     const [loading,setLoading]=useState<boolean>(false);
     const [connectionModalVisible,setConnectionModalVisible]=useState<boolean>(false);
 
     // Fetch wordBatch or show modal if failed
-    const attemptFetch=async():Promise<boolean>=>{
+    const attemptFetch=async(genres:string[]=gameState.genre):Promise<boolean>=>{
         setLoading(true);
         
-        const {words,source}=await fetchWordBatch(gameState.genre,5);
-        setWordQueue(words);
+        let source:'remote' | 'local';
+        if(mode == "Word"){
+            const result = await fetchWordBatch(genres,5);
+            setWordQueue(result.words);
+            source=result.source;
+        }else{
+            const result = await fetchQuestionBatch(genres,5);
+            setQuestionQueue(result.questions);
+            source=result.source;
+        }
+
         setLoading(false);
         
         if(source==="local"){
             setIsOffline(true);
-            return true;
+            return false;
         }
         setIsOffline(false);
         return true;
     };
 
     const checkQueueOrFetch=async():Promise<boolean>=>{
-        if(wordQueue.length>0) return true;
+        if(mode == "Word" && wordQueue.length>0) return true;
+        if(mode == "Question" && questionQueue.length>=2) return true;
         return await attemptFetch();
     };
     
@@ -57,6 +69,7 @@ export function useWordFetch():UseWordFetchResult{
         connectionModalVisible,
         setConnectionModalVisible,
         attemptFetch:checkQueueOrFetch,
+        fetchFresh:attemptFetch,
         handleRetry,
         handleUseOffline,
     }
