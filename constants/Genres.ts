@@ -18,9 +18,17 @@ export const WORD_GENRES:Genre[]=[
     {id:'movies',label:'Movies',emoji:'🎬'},
     {id:'sports',label:'Sports',emoji:'⚽'},
     {id:'professions',label:'Professions',emoji:'💼'},
-    {id:'abstract',label:'Abstract',emoji:'☁️'},
 ];
 
 export const QUESTION_GENRES:Genre[]=[
-    {id:'test',label:'Test',emoji:'🇹'}
+    {id:'daily_life',label:'Daily Life and Social',emoji:'🏠'},
+    {id:'relationships',label:'Love & Relationships',emoji:'💕'},
+    {id:'dreams_goals',label:'Dreams and Goals',emoji:'🎯'},
+    {id:'food_drinks',label:'Food and Drinks',emoji:'🍔'},
+    {id:'funny',label:'Funny',emoji:'😂'},
+    {id:'technology',label:'Technology',emoji:'💻'},
+    {id:'hobbies',label:'Hobbies',emoji:'🎨'},
+    {id:'holidays',label:'Holidays',emoji:'🎉'},
+    {id:'money_shopping',label:'Money and Shopping',emoji:'🛍️'},
+    {id:'work_career',label:'Work and Career',emoji:'🏢'},
 ];

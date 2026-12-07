@@ -7,16 +7,17 @@ type GenreBoxProps={
     isSelected:boolean;
     onPress:()=>void;
     count?:number;
+    countLabel?:string;
 };
 
-export default function GenreBox({label,emoji,isSelected,onPress,count}:GenreBoxProps){
+export default function GenreBox({label,emoji,isSelected,onPress,count,countLabel}:GenreBoxProps){
     return(
         <TouchableOpacity style={[styles.box,isSelected && styles.boxSelected]} onPress={onPress}>
             <Text style={[styles.emoji]}>{emoji}</Text>
             <Text style={[styles.boxLabel,isSelected && styles.boxLabelSelected]}>{label}</Text>
             
             {count !== undefined && (
-                <Text style={styles.count}>{count} words </Text>
+                <Text style={styles.count}>{count} {countLabel} </Text>
             )}
         </TouchableOpacity>
     );

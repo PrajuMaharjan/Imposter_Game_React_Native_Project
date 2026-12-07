@@ -21,6 +21,7 @@ type OriginalSettings={
   hintsForImposter:boolean;
   showGenreToImposter:boolean;
   noImposterMode:boolean;
+  answerOnPhone:boolean;
 };
 
 export default function AdvancedSettingsScreen({navigation}:AdvancedSettingsScreenProps){
@@ -29,6 +30,7 @@ export default function AdvancedSettingsScreen({navigation}:AdvancedSettingsScre
     const [hintsForImposter,setHintsForImposter]=useState(gameState.hintsForImposter);
     const [noImposterMode,setNoImposterMode]=useState(gameState.noImposterMode);
     const [showGenreToImposter,setShowGenreToImposter]=useState(gameState.showGenreToImposter);
+    const [answerOnPhone,setAnswerOnPhone]=useState(gameState.answerOnPhone);
     const [modalVisible,setModalVisible]=useState(false);
 
     // Original values
@@ -36,13 +38,15 @@ export default function AdvancedSettingsScreen({navigation}:AdvancedSettingsScre
       hintsForImposter:gameState.hintsForImposter,
       showGenreToImposter:gameState.showGenreToImposter,
       noImposterMode:gameState.noImposterMode,
+      answerOnPhone:gameState.answerOnPhone,
     });
     
     //Check for changed settings
     const hasChanges=
       hintsForImposter!==original.hintsForImposter ||
       showGenreToImposter!==original.showGenreToImposter ||
-      noImposterMode!==original.noImposterMode;
+      noImposterMode!==original.noImposterMode || 
+      answerOnPhone!==original.answerOnPhone;
 
     // Save Settings to GameContext
     const saveSettings=():void=>{
@@ -51,6 +55,7 @@ export default function AdvancedSettingsScreen({navigation}:AdvancedSettingsScre
         hintsForImposter,
         showGenreToImposter,
         noImposterMode,
+        answerOnPhone,
         }));
     };
 
@@ -88,7 +93,7 @@ export default function AdvancedSettingsScreen({navigation}:AdvancedSettingsScre
             return false;
         });
         return ()=>backHandler.remove();
-    },[hasChanges,hintsForImposter,showGenreToImposter,noImposterMode]);
+    },[hasChanges,hintsForImposter,showGenreToImposter,noImposterMode,answerOnPhone]);
 
     return(
         <ImageBackground source={require("../../../assets/Images/HomeImage.png")} style={styles.background} resizeMode="cover">
@@ -113,7 +118,14 @@ export default function AdvancedSettingsScreen({navigation}:AdvancedSettingsScre
                         <ToggleRow label="No Imposter Mode" value={noImposterMode} onValueChange={setNoImposterMode} />  
                       </>
                       ):(
-                        <Text style={styles.emptyAdvanced}>No advanced Settings yet for Questions Game</Text>
+                        <>
+                          {/* Toggle for answer on Paper mode */}
+                          <ToggleRow label="Type Answers on Phone" value={answerOnPhone} onValueChange={setAnswerOnPhone} />
+                          <View style={styles.divider} />
+
+                          {/* Toggle for No Imposter Mode */}
+                          <ToggleRow label="No Imposter Mode" value={noImposterMode} onValueChange={setNoImposterMode} />
+                        </>
                       )}
                     </View>
 
