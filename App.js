@@ -26,9 +26,7 @@ import ImposterRevealScreen from './src/screens/common/ImposterRevealScreen';
 /* Import the screen unique to Word Game gamemode*/
 import RoleRevealScreen from './src/screens/WordGame/RoleRevealScreen';
 
-
 /* Import the screen unique to Question Game gamemode*/
-import AllPlayersScreen from './src/screens/QuestionGame/AllPlayersScreen';
 import QuestionScreen from './src/screens/QuestionGame/QuestionScreen';
 import QuestionRevealScreen from './src/screens/QuestionGame/QuestionRevealScreen';
 
@@ -87,8 +85,7 @@ export default function App() {
             <Stack.Screen name='Roles' component={RoleRevealScreen} options={{headerShown:false}}/>
 
             {/* Screens unique to Question Game */}
-            <Stack.Screen name='All Players' component={AllPlayersScreen} options={{headerShown:false}}/>
-            <Stack.Screen name='Question' component={QuestionScreen} options={{headerShown:false}}/>
+            <Stack.Screen name='Questions' component={QuestionScreen} options={{headerShown:false}}/>
             <Stack.Screen name='Question Reveal' component={QuestionRevealScreen} options={{headerShown:false}}/>
 
             </Stack.Navigator>

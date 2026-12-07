@@ -1,4 +1,4 @@
-import {collection,getDocs,doc,getDoc} from "firebase/firestore";
+import {collection,getDocs} from "firebase/firestore";
 import {db} from "../store/firebase";
 import localWordData from '../assets/Datasets/WordData.json';
 
@@ -35,7 +35,6 @@ export const CATEGORY_LABELS:Record<string,string>={
     movies:'Movies',
     sports:'Sports',
     professions:'Professions',
-    abstract:'Abstract',
 };
 
 const LOCAL_COUNTS:GenreCounts=Object.fromEntries(
