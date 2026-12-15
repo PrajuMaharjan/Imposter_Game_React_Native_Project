@@ -142,6 +142,24 @@ async function migrateQuestionCounts(counts){
     console.log("Counts : ",counts);
 }
 
+//  Deletes every document in "words" whose category is "abstract", plus counts/abstract.
+// Deletes in batches of 499 (Firestore allows 500 writes per batch).
+// Safe to run more than once: a second run finds 0 documents and does nothing harmful.
+async function deleteAbstractWords(){
+    const snapshot=await db.collection("words").where("category","==","abstract").get();
+    console.log(`Found ${snapshot.size} abstract words.`);
+
+    const batchSize=499;
+    for(let i=0;i<snapshot.docs.length;i+=batchSize){
+        const batch=db.batch();
+        snapshot.docs.slice(i,i+batchSize).forEach(d=>batch.delete(d.ref));
+        await batch.commit();
+    }
+
+    await db.collection("counts").doc("abstract").delete();
+    console.log("Abstract words and counts/abstract deleted.");
+}
+
 async function migrate(){
     // What to migrate comes from the command line, so running the script
     // can never re-upload the words by accident.
@@ -154,8 +172,11 @@ async function migrate(){
         const counts=validateQuestions(); // runs first, so bad data is rejected before any upload
         await migrateQuestions();
         await migrateQuestionCounts(counts);
-    }else{
-        throw new Error("Usage: node migrate.js words | questions");
+    }else if(target==="delete-abstract"){
+        await deleteAbstractWords();
+    }
+    else{
+        throw new Error("Usage: node migrate.js words | questions | delete-abstract");
     }
     console.log("All migrations complete!");
     process.exit(0);
