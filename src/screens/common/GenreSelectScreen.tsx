@@ -41,7 +41,8 @@ export default function GenreSelect({navigation,route}:GenreSelectScreenProps){
         return gameState.gameMode==="Word" ? fetchWordGenreCounts() : fetchQuestionGenreCounts();
     };
 
-    const [selected,setSelected]=useState<string[]>(Array.isArray(gameState.genre) && gameState.genre.length>0 ? gameState.genre:genres.map(g=>g.id));
+    const validSavedGenres:string[] = Array.isArray(gameState.genre) ? gameState.genre.filter(id=>genres.some(g=>g.id===id)) : [];
+    const [selected,setSelected]=useState<string[]>(validSavedGenres.length>0 ? validSavedGenres : genres.map(g=>g.id));
 
     const [genreCounts,setGenreCounts]=useState<GenreCounts>(
       Object.fromEntries(genres.map(g=>[g.id,getLocalCount(g.id)]))
@@ -168,7 +169,7 @@ export default function GenreSelect({navigation,route}:GenreSelectScreenProps){
         {/* Modal for connection failed scenario */}
         <ConfirmModal visible={connectionModalVisible}
                       title="Connection to server failed"
-                      body="Could not fetch updated ${itemName} count from the server. Please check your connection and try again"
+                      body={`Could not fetch updated ${itemName} count from the server. Please check your connection and try again`}
                       onDismiss={()=>setConnectionModalVisible(false)}
                       buttons={[
                         {label:'Try Again',onPress:async()=>{setConnectionModalVisible(false); await handleRefreshComplete(); },style:"default"},

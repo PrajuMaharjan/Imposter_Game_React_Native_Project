@@ -1,5 +1,5 @@
-import { View,Text,TextInput,StyleSheet,ImageBackground,TouchableOpacity,BackHandler,ActivityIndicator,ScrollView,KeyboardAvoidingView,Platform } from 'react-native';
-import { useState,useEffect,useCallback } from 'react';
+import { View,Text,TextInput,StyleSheet,ImageBackground,TouchableOpacity,BackHandler,ActivityIndicator,ScrollView,KeyboardAvoidingView } from 'react-native';
+import { useState,useEffect,useCallback,useRef } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useGame } from '@store/GameContext';
@@ -45,8 +45,16 @@ export default function QuestionScreen({navigation}:QuestionScreenProps){
     const [currentAnswer,setCurrentAnswer]=useState<string>("");
     const [answers,setAnswers]=useState<PlayerAnswer[]>([]);
     const [loading,setLoading]=useState<boolean>(true);
+    const scrollRef = useRef<ScrollView>(null);
 
-    // Assign questions to all players
+    // Scrolls to the bottom so that the answer field and Next button sit above the keyboard
+    // Runs when the field is focused. The delay waits for the keyboard to finish opening,
+    // because scrolling before the layout has shrunk does nothing.
+    const scrollToAnswer=():void=>{
+        setTimeout(()=>scrollRef.current?.scrollToEnd({animated:true}),300);
+    };
+
+// Assign questions to all players
     useEffect(()=>{
         function assignQuestions():void {
 
@@ -163,12 +171,12 @@ export default function QuestionScreen({navigation}:QuestionScreenProps){
     // Main render
     return(
         <ImageBackground source={require('../../../assets/Images/HomeImage.png')} style={styles.background} resizeMode="cover">
-            <KeyboardAvoidingView style={styles.overlay} behavior={Platform.OS==="ios" ? "padding":undefined}>
+            <KeyboardAvoidingView style={styles.overlay} behavior="padding">
                 
                 {/* X button*/}
                 <QuitButton onConfirm={()=>navigation.reset({index:0,routes:[{name:'Home'}]})} />
                 
-                <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+                <ScrollView ref={scrollRef} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
                     {/*Player's name */}
                     <Text style={styles.playerName}>{current.name}</Text>
             
@@ -195,8 +203,9 @@ export default function QuestionScreen({navigation}:QuestionScreenProps){
                                     value={currentAnswer}
                                     onChangeText={setCurrentAnswer}
                                     placeholder="Type your answer"
-                                    placeholderTextColor="rgba()255,255,255,0.5)"
+                                    placeholderTextColor="rgba(255,255,255,0.5)"
                                     maxLength={100}
+                                    onFocus={scrollToAnswer}
                         />
                     )}
 
