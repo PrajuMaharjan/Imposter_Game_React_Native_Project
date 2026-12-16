@@ -1,5 +1,5 @@
 import { View,Text,TextInput,StyleSheet,ImageBackground,TouchableOpacity,BackHandler,ActivityIndicator,ScrollView,KeyboardAvoidingView } from 'react-native';
-import { useState,useEffect,useCallback,useRef } from 'react';
+import { useState,useEffect,useCallback,useRef,ComponentRef } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useGame } from '@store/GameContext';
@@ -45,7 +45,7 @@ export default function QuestionScreen({navigation}:QuestionScreenProps){
     const [currentAnswer,setCurrentAnswer]=useState<string>("");
     const [answers,setAnswers]=useState<PlayerAnswer[]>([]);
     const [loading,setLoading]=useState<boolean>(true);
-    const scrollRef = useRef<ScrollView>(null);
+    const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
     // Scrolls to the bottom so that the answer field and Next button sit above the keyboard
     // Runs when the field is focused. The delay waits for the keyboard to finish opening,
