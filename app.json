@@ -2,7 +2,7 @@
   "expo": {
     "name": "Imposter Game",
     "slug": "ImposterGame",
-    "scheme":"imposter",
+    "scheme": "imposter",
     "version": "1.5",
     "assetBundlePatterns": [
       "assets/*",
@@ -25,15 +25,17 @@
       "package": "com.praju_maharjan.ImposterGame"
     },
     "plugins": [
-    [
-      "expo-splash-screen",
+      [
+        "expo-splash-screen",
         {
           "image": "./assets/Images/Logo.png",
           "resizeMode": "contain",
           "backgroundColor": "#000000"
         }
-    ]
-  ],
+      ],
+      "expo-asset",
+      "expo-status-bar"
+    ],
     "extra": {
       "eas": {
         "projectId": "c3498fbe-a1db-4024-931a-3394da8e4479"
